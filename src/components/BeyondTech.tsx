@@ -30,19 +30,7 @@ export default function BeyondTech() {
               className="group"
             >
               <div className="glass-card rounded-2xl p-8 h-full text-center relative overflow-hidden">
-                {/* Background emoji */}
-                <div className="absolute top-4 right-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">
-                  {item.emoji}
-                </div>
 
-                {/* Emoji */}
-                <motion.div
-                  className="text-5xl mb-5"
-                  whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
-                  transition={{ duration: 0.5 }}
-                >
-                  {item.emoji}
-                </motion.div>
 
                 <h3 className="text-xl font-bold text-white font-[family-name:var(--font-outfit)] mb-3 group-hover:text-gold transition-colors">
                   {item.title}
