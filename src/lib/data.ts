@@ -42,7 +42,8 @@ export interface SkillCategory {
   title: string;
   icon: LucideIcon;
   skills: string[];
-  color: string;
+  example: string;
+  projectId: string;
 }
 
 export interface Achievement {
@@ -64,17 +65,9 @@ export interface BeyondTechItem {
 
 export const heroData = {
   name: "Vaibhav P K",
-  roles: [
-    "AI/ML Engineer",
-    "Data Scientist",
-    "Full Stack Developer",
-    "Cybersecurity Researcher",
-    "Blockchain Developer",
-    "Problem Solver",
-  ],
-  headline: "AI/ML Engineer • Data Scientist • Full Stack Developer",
+  headline: "AI/ML Engineer & Full Stack Developer",
   introduction:
-    "I build intelligent systems at the intersection of Artificial Intelligence, Machine Learning, Cybersecurity, Blockchain, IoT, and Full Stack Development. My focus is on creating impactful technology solutions that solve real-world problems.",
+    "I study data science at VIT Chennai and build tools that help people navigate their surroundings, spot security threats and make sense of data.",
 };
 
 // ─── About Data ──────────────────────────────────────────────────
@@ -241,54 +234,52 @@ export const projects: Project[] = [
 
 export const skillCategories: SkillCategory[] = [
   {
-    id: "languages",
-    title: "Programming Languages",
-    icon: Code2,
-    skills: ["Python", "Java", "JavaScript", "SQL"],
-    color: "from-yellow-400 to-orange-500",
+    id: "ai-ds",
+    title: "AI & data science",
+    icon: Brain,
+    skills: ["Machine learning", "Deep learning", "Data analysis", "Scikit-learn", "TensorFlow", "Pandas", "NumPy"],
+    example: "In MacroWatch, I use historical prices and economic indicators to predict whether markets will rise, hold steady or fall.",
+    projectId: "macrowatch",
   },
   {
     id: "frontend",
-    title: "Frontend Development",
+    title: "Frontend development",
     icon: Globe,
-    skills: ["React", "Next.js", "Tailwind CSS", "HTML", "CSS"],
-    color: "from-cyan-400 to-blue-500",
+    skills: ["React", "Next.js", "Tailwind CSS", "HTML", "CSS", "React Native"],
+    example: "With MargDrishti, I use React Native to bring voice guidance and navigation together for people with visual impairments.",
+    projectId: "margdrishti",
   },
   {
     id: "backend",
-    title: "Backend Development",
+    title: "Backend development",
     icon: Zap,
     skills: ["Node.js", "Express.js", "FastAPI"],
-    color: "from-green-400 to-emerald-500",
-  },
-  {
-    id: "ai-ds",
-    title: "AI & Data Science",
-    icon: Brain,
-    skills: [
-      "Machine Learning",
-      "Deep Learning",
-      "Data Analysis",
-      "Scikit-Learn",
-      "TensorFlow",
-      "Pandas",
-      "NumPy",
-    ],
-    color: "from-purple-400 to-violet-500",
+    example: "AgriEdge connects live sensor readings to an irrigation system so farmers can monitor conditions and automate watering.",
+    projectId: "agriedge",
   },
   {
     id: "cloud",
     title: "Cloud & DevOps",
     icon: Rocket,
-    skills: ["AWS", "Supabase", "Git", "GitHub", "Vercel"],
-    color: "from-orange-400 to-red-500",
+    skills: ["AWS", "Docker", "Supabase", "Git", "GitHub", "Vercel"],
+    example: "PACTUS brings AWS and Docker into my research on detecting malicious AI agents on the web.",
+    projectId: "pactus",
   },
   {
     id: "blockchain",
-    title: "Blockchain Development",
+    title: "Blockchain",
     icon: Link2,
-    skills: ["Solidity", "Smart Contracts", "Hardhat", "Web3 Development"],
-    color: "from-indigo-400 to-purple-500",
+    skills: ["Solidity", "Smart contracts", "Hardhat", "Web3"],
+    example: "In ParaCipher, I use smart contracts to automate insurance claims for gig workers.",
+    projectId: "paracipher",
+  },
+  {
+    id: "languages",
+    title: "Languages",
+    icon: Code2,
+    skills: ["Python", "Java", "JavaScript", "SQL"],
+    example: "For MacroWatch, I use Python to clean financial data, extract features and evaluate prediction models.",
+    projectId: "macrowatch",
   },
 ];
 

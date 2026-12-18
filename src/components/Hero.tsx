@@ -1,229 +1,70 @@
-"use client";
-
-import { useEffect, useState, useCallback } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Download, Send } from "lucide-react";
+import { useRef, type PointerEvent } from "react";
+import { followSectionLink } from "@/lib/sectionNavigation";
 import Image from "next/image";
-import { heroData } from "@/lib/data";
+import { ArrowDown, ArrowUpRight, Download, Mail } from "lucide-react";
+import { heroData, socialLinks } from "@/lib/data";
+import { GithubIcon, LinkedinIcon } from "./SocialIcons";
+
+function Contours() {
+  return (
+    <svg className="contours" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="engraving">
+          <stop stopColor="#d6ab67" stopOpacity=".38" />
+          <stop offset=".32" stopColor="#d6ab67" stopOpacity=".07" />
+          <stop offset=".8" stopColor="#efc77b" stopOpacity=".5" />
+          <stop offset="1" stopColor="#efc77b" stopOpacity=".24" />
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#engraving)" strokeWidth=".7">
+        {Array.from({ length: 34 }, (_, i) => (
+          <path key={i} d={`M-10 ${545 + i*7} C320 ${875-i*6} 560 ${615+i*6} 880 ${614-i*4} S1220 ${205+i*13} 1460 ${162+i*8}`} />
+        ))}
+      </g>
+    </svg>
+  );
+}
 
 export default function Hero() {
-  const [currentRole, setCurrentRole] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const typeRole = useCallback(() => {
-    const role = heroData.roles[currentRole];
-    if (!isDeleting) {
-      if (displayText.length < role.length) {
-        setTimeout(() => {
-          setDisplayText(role.slice(0, displayText.length + 1));
-        }, 80);
-      } else {
-        setTimeout(() => setIsDeleting(true), 2000);
-      }
-    } else {
-      if (displayText.length > 0) {
-        setTimeout(() => {
-          setDisplayText(displayText.slice(0, -1));
-        }, 40);
-      } else {
-        setIsDeleting(false);
-        setCurrentRole((prev) => (prev + 1) % heroData.roles.length);
-      }
-    }
-  }, [currentRole, displayText, isDeleting]);
-
-  useEffect(() => {
-    const timeout = setTimeout(typeRole, 0);
-    return () => clearTimeout(timeout);
-  }, [typeRole]);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" as const },
-    },
-  };
+  const portrait = useRef<HTMLDivElement>(null);
+  function tilt(event?: PointerEvent<HTMLElement>) {
+    if (!portrait.current || event?.pointerType === "touch") return;
+    const bounds = event?.currentTarget.getBoundingClientRect();
+    const x = event && bounds ? (event.clientX - bounds.left) / bounds.width - 0.5 : 0;
+    const y = event && bounds ? (event.clientY - bounds.top) / bounds.height - 0.5 : 0;
+    portrait.current.style.setProperty("--pitch", (-y * 14) + "deg");
+    portrait.current.style.setProperty("--yaw", (x * 20) + "deg");
+  }
 
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
-    >
-      {/* Background Gradient Orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-[600px] h-[600px] rounded-full bg-gold/[0.03] blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-1/4 w-[500px] h-[500px] rounded-full bg-gold/[0.05] blur-[100px]" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="text-center lg:text-left"
-          >
-            <motion.div variants={itemVariants} className="mb-4">
-              <span className="inline-block px-4 py-1.5 text-sm font-medium text-gold border border-gold/30 rounded-full bg-gold-dim">
-                Available for Opportunities
-              </span>
-            </motion.div>
-
-            <motion.p
-              variants={itemVariants}
-              className="text-text-secondary text-lg mb-2 tracking-wide"
-            >
-              Hello, I&apos;m
-            </motion.p>
-
-            <motion.h1
-              variants={itemVariants}
-              className="text-5xl sm:text-6xl lg:text-7xl font-bold font-[family-name:var(--font-outfit)] tracking-tight mb-4"
-            >
-              <span className="text-white">Vaibhav</span>{" "}
-              <span className="gradient-text-gold">P K</span>
-            </motion.h1>
-
-            <motion.div
-              variants={itemVariants}
-              className="text-xl sm:text-2xl text-text-secondary mb-6 h-10 flex items-center justify-center lg:justify-start"
-            >
-              <span className="text-gold font-medium">{displayText}</span>
-              <span className="typing-cursor" />
-            </motion.div>
-
-            <motion.p
-              variants={itemVariants}
-              className="text-text-secondary text-base sm:text-lg max-w-xl leading-relaxed mb-8 mx-auto lg:mx-0"
-            >
-              {heroData.introduction}
-            </motion.p>
-
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-wrap gap-4 justify-center lg:justify-start"
-            >
-              <motion.a
-                href="#projects"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document
-                    .querySelector("#projects")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="px-7 py-3.5 bg-gold text-background font-semibold rounded-full hover:bg-gold-light transition-all duration-300 gold-glow flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <ArrowDown size={18} />
-                View Projects
-              </motion.a>
-
-              <motion.a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-7 py-3.5 border border-gold/40 text-gold font-semibold rounded-full hover:bg-gold/10 transition-all duration-300 flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Download size={18} />
-                Resume
-              </motion.a>
-
-              <motion.a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document
-                    .querySelector("#contact")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="px-7 py-3.5 border border-white/10 text-white font-semibold rounded-full hover:border-white/30 hover:bg-white/5 transition-all duration-300 flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Send size={18} />
-                Contact Me
-              </motion.a>
-            </motion.div>
-          </motion.div>
-
-          {/* Right - Photo */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-            className="flex justify-center lg:justify-end"
-          >
-            <div className="relative">
-              {/* Glow ring */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-gold/30 via-gold/10 to-transparent blur-2xl scale-110 animate-pulse-gold" />
-
-              {/* Photo container */}
-              <div className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-full overflow-hidden border-[3px] border-gold/40 gold-glow">
-                <Image
-                  src="/vaibhav.jpg"
-                  alt="Vaibhav P K"
-                  fill
-                  className="object-cover object-top"
-                  priority
-                  sizes="(max-width: 640px) 288px, (max-width: 1024px) 320px, 384px"
-                />
-              </div>
-
-              {/* Decorative dots */}
-              <motion.div
-                className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-gold/20 border border-gold/40"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              />
-              <motion.div
-                className="absolute -bottom-2 -left-6 w-5 h-5 rounded-full bg-gold/15 border border-gold/30"
-                animate={{ y: [0, 6, 0] }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: 1,
-                }}
-              />
-            </div>
-          </motion.div>
+    <section id="home" onPointerMove={tilt} onPointerLeave={() => tilt()}>
+      <Contours />
+      <div className="section-body intro max-w-7xl mx-auto px-6">
+        <div className="intro-copy">
+          <h1>Vaibhav <em>P K</em></h1>
+          <p className="role">{heroData.headline}</p>
+          <p className="summary">{heroData.introduction}</p>
+          <div className="actions">
+            <a href="#projects" onClick={followSectionLink}>View projects <ArrowUpRight size={19} /></a>
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+              <Download size={17} /> Résumé
+            </a>
+          </div>
+          <div className="connections">
+            <a href={socialLinks.github} aria-label="GitHub"><GithubIcon size={21} /></a>
+            <a href={socialLinks.linkedin} aria-label="LinkedIn"><LinkedinIcon size={20} /></a>
+            <a href={`mailto:${socialLinks.email}`} aria-label="Email Vaibhav"><Mail size={22} strokeWidth={1.6} /></a>
+          </div>
         </div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="flex flex-col items-center gap-2 text-text-muted"
-          >
-            <span className="text-xs tracking-widest uppercase">Scroll</span>
-            <ArrowDown size={16} />
-          </motion.div>
-        </motion.div>
+        <div className="portrait" ref={portrait}>
+          <div className="portrait-image">
+            <Image src="/vaibhav-portrait.webp" alt={heroData.name} fill loading="eager" fetchPriority="high" sizes="(max-width: 800px) 92vw, 740px" />
+          </div>
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </div>
       </div>
+      <a className="explore" href="#about" onClick={followSectionLink}><ArrowDown size={15} /> Scroll to explore</a>
     </section>
   );
 }

@@ -1,172 +1,161 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { createGoldfinch } from "@/lib/goldfinch";
 
-interface BirdState {
-  x: number;
-  y: number;
-  targetX: number;
-  targetY: number;
-  facingRight: boolean;
-  isScrolling: boolean;
-  rotation: number;
-}
+const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 
 export default function BirdCompanion() {
-  const birdRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef<BirdState>({
-    x: typeof window !== "undefined" ? window.innerWidth - 100 : 800,
-    y: 200,
-    targetX: typeof window !== "undefined" ? window.innerWidth - 100 : 800,
-    targetY: 200,
-    facingRight: true,
-    isScrolling: false,
-    rotation: 0,
-  });
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const animationRef = useRef<number>(0);
-  const lastScrollYRef = useRef(0);
-  const [isVisible, setIsVisible] = useState(false);
-
-  // Generate a new random roaming target near viewport edges
-  const generateRoamTarget = useCallback(() => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const padding = 80;
-    const edgeZone = 200;
-
-    // Prefer edges of the viewport
-    const side = Math.floor(Math.random() * 4);
-    let x: number, y: number;
-
-    switch (side) {
-      case 0: // Right edge
-        x = w - padding - Math.random() * edgeZone;
-        y = padding + Math.random() * (h - padding * 2);
-        break;
-      case 1: // Left edge
-        x = padding + Math.random() * edgeZone;
-        y = padding + Math.random() * (h - padding * 2);
-        break;
-      case 2: // Top edge
-        x = padding + Math.random() * (w - padding * 2);
-        y = padding + Math.random() * edgeZone;
-        break;
-      default: // Bottom edge
-        x = padding + Math.random() * (w - padding * 2);
-        y = h - padding - Math.random() * edgeZone;
-        break;
-    }
-
-    return { x, y };
-  }, []);
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const perch = document.querySelector<HTMLElement>(".portrait");
+    const bird = button.current;
+    const canvas = bird?.querySelector("canvas");
+    if (!perch || !bird || !canvas) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let model: ReturnType<typeof createGoldfinch> = null;
+    try {
+      model = createGoldfinch(canvas);
+    } catch {
+      // The original illustrated companion also works without WebGL.
+    }
+    const fallback = () => {
+      model?.dispose();
+      model = null;
+      bird.dataset.rendered = "false";
+    };
+    canvas.addEventListener("webglcontextlost", fallback);
 
-    // Delay appearance
-    const showTimer = setTimeout(() => setIsVisible(true), 2000);
-
-    const state = stateRef.current;
-    let roamInterval: ReturnType<typeof setInterval>;
-
-    // Handle scroll
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const scrollDelta = scrollY - lastScrollYRef.current;
-      lastScrollYRef.current = scrollY;
-
-      state.isScrolling = true;
-
-      // Bird moves in scroll direction
-      const w = window.innerWidth;
-      state.targetX = w - 80 + Math.sin(scrollY * 0.01) * 30;
-      state.targetY = Math.min(
-        Math.max(100, window.innerHeight * 0.3 - scrollDelta * 2),
-        window.innerHeight - 100
-      );
-      state.facingRight = scrollDelta < 0;
-      state.rotation = Math.max(-15, Math.min(15, -scrollDelta * 0.5));
-
-      // Reset idle timer
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-      scrollTimeoutRef.current = setTimeout(() => {
-        state.isScrolling = false;
-        state.rotation = 0;
-      }, 2000);
+    let frame = 0, previous = 0, lastDraw = 0, flightStart = -Infinity, lastPointer = -Infinity;
+    let x = 0, y = 0, yaw = 0.5, pitch = 0, speed = 0;
+    let pointerX = 0, pointerY = 0, hovering = false;
+    let rect = perch.getBoundingClientRect();
+    let docked = false;
+    const measure = () => {
+      rect = perch.getBoundingClientRect();
+      docked = rect.bottom < 145 || rect.top > innerHeight;
+      bird.dataset.header = String(docked && innerWidth < 1360);
+      bird.dataset.docked = String(docked);
+    };
+    const look = (event: PointerEvent) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      lastPointer = performance.now();
     };
 
-    // Roaming behavior when idle
-    roamInterval = setInterval(() => {
-      if (!state.isScrolling) {
-        const target = generateRoamTarget();
-        state.targetX = target.x;
-        state.targetY = target.y;
-        state.facingRight = target.x > state.x;
+    function animate(now: number) {
+      if (!bird) return;
+      const reduced = motion.matches;
+      const dt = Math.min(0.08, (now - previous) / 1000);
+      const t = reduced ? 0 : now / 1000;
+      const u = clamp((now - flightStart) / 2050, 0, 1);
+      const flying = u < 1 && !reduced;
+      const follow = !reduced && now - lastPointer < 2600;
+      const blend = reduced || !previous ? 1 : 1 - Math.exp(-dt * 9);
+      // Once the portrait scrolls away, use the page margin or the empty header space.
+      const narrow = innerWidth <= 800;
+      const header = docked && innerWidth < 1360;
+      let tx = rect.left + rect.width * 0.045;
+      let ty = rect.top + rect.height * (narrow ? 0.27 : 0.76);
+      if (header) {
+        tx = innerWidth < 1024 ? innerWidth / 2 : Math.max(0, (innerWidth - 1280) / 2) + 93;
+        ty = 40;
+      } else if (docked) {
+        tx = innerWidth - 40;
+        ty = innerHeight - 68 - (1 + Math.sin(t * 0.43)) * innerHeight * 0.21;
       }
-    }, 3000);
-
-    // Animation loop
-    const animate = () => {
-      const bird = birdRef.current;
-      if (!bird) {
-        animationRef.current = requestAnimationFrame(animate);
-        return;
+      if (flying) {
+        const arc = Math.sin(Math.PI * u);
+        if (header) {
+          tx += Math.sin(2 * Math.PI * u) * Math.min(innerWidth * 0.32, 185) * arc;
+          ty += Math.min(innerHeight * 0.52, 370) * arc;
+        } else {
+          const reach = docked ? -Math.min(innerWidth * 0.6, 450) : rect.width * 0.94;
+          tx += reach * arc * arc;
+          ty += (narrow && !docked ? 1 : -1) * (Math.sin(2 * Math.PI * u) * 0.29 + arc * 0.36)
+            * (docked ? Math.min(innerHeight, 480) : rect.height);
+        }
       }
+      if (!reduced) {
+        tx += Math.sin(t * 1.18) * 5;
+        ty += Math.sin(t * 2.5) * 6;
+      }
+      tx = clamp(tx, 41, innerWidth - 40);
+      ty = clamp(ty, header ? 34 : 110, innerHeight - 48);
+      const dx = tx - x, dy = ty - y;
+      x += dx * blend;
+      y += dy * blend;
+      const moving = previous && Math.hypot(dx,dy) > 16;
+      const aim = follow ? clamp((pointerX - x) / 245, -1.05, 1.05) : docked && !header ? -0.6 : 0.62;
+      yaw += ((flying ? clamp(dx / 35, -1.25, 1.25) : aim) - yaw) * blend;
+      pitch += ((follow ? clamp((pointerY - y) / 460, -0.3, 0.38) : -0.05) - pitch) * blend;
+      speed += ((reduced ? 0 : flying || moving || hovering ? 1 : 0.12) - speed) * blend;
+      const bank = reduced || !previous ? 0 : clamp(-dx / 215, -0.36, 0.36);
+      const scale = (docked ? 0.66 : 1) + (flying ? Math.sin(u * Math.PI) * 0.28 : 0);
+      bird.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
+      bird.style.setProperty("--facing", yaw < 0 ? "-1" : "1");
+      if (model && (!previous || now - lastDraw >= (speed > 0.3 ? 15 : 32) || reduced)) {
+        lastDraw = now;
+        model.draw(t, yaw, pitch, speed, bank);
+        bird.dataset.rendered = "true";
+      }
+      previous = now;
+      if (!reduced) frame = requestAnimationFrame(animate);
+    }
 
-      // Smooth interpolation
-      const easing = state.isScrolling ? 0.06 : 0.02;
-      state.x += (state.targetX - state.x) * easing;
-      state.y += (state.targetY - state.y) * easing;
-
-      // Bobbing effect
-      const bob = Math.sin(Date.now() * 0.003) * 5;
-
-      // Apply transform
-      const scaleX = state.facingRight ? 1 : -1;
-      const currentRotation = state.rotation * (state.isScrolling ? 1 : 0);
-      bird.style.transform = `translate3d(${state.x}px, ${
-        state.y + bob
-      }px, 0) scaleX(${scaleX}) rotate(${currentRotation}deg)`;
-
-      animationRef.current = requestAnimationFrame(animate);
+    const refresh = () => {
+      measure();
+      if (motion.matches) animate(performance.now());
     };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    animate();
-
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      measure();
+      animate(performance.now());
+    };
+    const fly = () => {
+      if (motion.matches) {
+        yaw = -yaw;
+        model?.draw(0, yaw, 0, 0, 0);
+        bird.style.setProperty("--facing", yaw < 0 ? "-1" : "1");
+      } else if (performance.now() - flightStart > 2050) {
+        flightStart = performance.now();
+      }
+    };
+    const enter = () => { hovering = true; };
+    const leave = () => { hovering = false; };
+    const resize = new ResizeObserver(refresh);
+    resize.observe(perch);
+    window.addEventListener("scroll", refresh, { passive: true });
+    window.addEventListener("resize", refresh);
+    window.addEventListener("pointermove", look, { passive: true });
+    bird.addEventListener("pointerenter", enter);
+    bird.addEventListener("pointerleave", leave);
+    bird.addEventListener("click", fly);
+    motion.addEventListener("change", reset);
+    reset();
     return () => {
-      clearTimeout(showTimer);
-      window.removeEventListener("scroll", handleScroll);
-      cancelAnimationFrame(animationRef.current);
-      clearInterval(roamInterval);
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      motion.removeEventListener("change", reset);
+      window.removeEventListener("scroll", refresh);
+      window.removeEventListener("resize", refresh);
+      window.removeEventListener("pointermove", look);
+      bird.removeEventListener("pointerenter", enter);
+      bird.removeEventListener("pointerleave", leave);
+      bird.removeEventListener("click", fly);
+      canvas.removeEventListener("webglcontextlost", fallback);
+      model?.dispose();
     };
-  }, [generateRoamTarget]);
-
-  if (!isVisible) return null;
+  }, []);
 
   return (
-    <div
-      ref={birdRef}
-      className="bird-companion"
-      style={{
-        width: 50,
-        height: 50,
-        opacity: 0.85,
-        willChange: "transform",
-      }}
-      aria-hidden="true"
-    >
-      <Image
-        src="/bird_transparent.png"
-        alt=""
-        width={50}
-        height={50}
-        className="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(245,197,24,0.4)]"
-        priority
-      />
-    </div>
+    <button ref={button} className="bird-companion" type="button"
+      aria-label="Play with the golden bird" title="Click to make me fly">
+      <Image src="/bird_transparent.png" width={150} height={150} alt="" />
+      <canvas aria-hidden="true" />
+    </button>
   );
 }

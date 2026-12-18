@@ -11,6 +11,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
+  turbopack: { root: process.cwd() },
   async headers() {
     return [
       {

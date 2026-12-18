@@ -11,11 +11,9 @@ export default function BeyondTech() {
         <div className="absolute top-1/2 right-0 w-[400px] h-[400px] rounded-full bg-gold/[0.02] blur-[120px]" />
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 relative z-10">
+      <div className="section-body max-w-5xl mx-auto px-6 relative z-10">
         <SectionHeading
-          title="BEYOND"
-          highlight="TECHNOLOGY"
-          subtitle="The passions that shape who I am"
+          title="Beyond" highlight="technology"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

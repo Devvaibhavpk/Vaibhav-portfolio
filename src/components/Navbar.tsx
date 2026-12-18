@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { navigateSection } from "@/lib/sectionNavigation";
 import { navLinks } from "@/lib/data";
 
 export default function Navbar() {
@@ -42,10 +43,7 @@ export default function Navbar() {
 
   const handleNavClick = (href: string) => {
     setIsMobileOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    navigateSection(href);
   };
 
   return (
@@ -63,7 +61,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           {/* Logo */}
           <motion.a
-            href="#home"
+            href="#home" aria-label="Vaibhav P K home"
             onClick={(e) => {
               e.preventDefault();
               handleNavClick("#home");
@@ -77,7 +75,7 @@ export default function Navbar() {
           </motion.a>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <button
                 key={link.href}
@@ -107,18 +105,18 @@ export default function Navbar() {
               e.preventDefault();
               handleNavClick("#contact");
             }}
-            className="hidden md:flex items-center gap-2 px-5 py-2.5 bg-gold text-background font-semibold text-sm rounded-full hover:bg-gold-light transition-all duration-300 gold-glow"
+            className="hidden lg:flex items-center gap-2 px-5 py-2.5 border border-gold/60 text-gold font-medium text-sm rounded-full hover:bg-gold hover:text-background transition-colors"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            Let&apos;s Talk
+            Let&apos;s talk <ArrowUpRight size={16} />
           </motion.a>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileOpen(!isMobileOpen)}
-            className="md:hidden text-white p-2"
-            aria-label="Toggle menu"
+            className="lg:hidden text-white p-2"
+            aria-label="Toggle menu" aria-expanded={isMobileOpen}
           >
             {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -133,7 +131,7 @@ export default function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-[99] bg-background/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6"
+            className="mobile-menu fixed inset-0 z-[99] bg-background/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6"
           >
             {navLinks.map((link, i) => (
               <motion.button

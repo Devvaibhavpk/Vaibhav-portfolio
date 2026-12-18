@@ -13,11 +13,9 @@ export default function Experience() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-gold/[0.02] blur-[150px]" />
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 relative z-10">
+      <div className="section-body max-w-5xl mx-auto px-6 relative z-10">
         <SectionHeading
-          title="EXPERIENCE &"
-          highlight="EDUCATION"
-          subtitle="My professional journey and leadership roles"
+          title="Experience &" highlight="education"
         />
 
         {/* Timeline */}

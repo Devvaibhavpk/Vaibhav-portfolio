@@ -7,11 +7,9 @@ import { achievements } from "@/lib/data";
 export default function Achievements() {
   return (
     <section id="achievements" className="relative py-24 sm:py-32">
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="section-body max-w-6xl mx-auto px-6">
         <SectionHeading
-          title="MY"
-          highlight="ACHIEVEMENTS"
-          subtitle="Milestones and recognitions along the way"
+          title="My" highlight="achievements"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

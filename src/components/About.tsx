@@ -41,11 +41,9 @@ function AnimatedCounter({ value, label }: { value: string; label: string }) {
 export default function About() {
   return (
     <section id="about" className="relative py-24 sm:py-32">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="section-body max-w-7xl mx-auto px-6">
         <SectionHeading
-          title="ABOUT"
-          highlight="ME"
-          subtitle="Get to know me better"
+          title="About" highlight="me"
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -58,14 +56,14 @@ export default function About() {
             className="space-y-10"
           >
             {/* Photo */}
-            <div className="relative mx-auto lg:mx-0 w-fit">
-              <div className="relative w-64 h-72 sm:w-72 sm:h-80 rounded-2xl overflow-hidden border border-gold/20">
+            <div className="relative mx-auto max-w-xl">
+              <div className="relative w-full aspect-[3/2] rounded-2xl overflow-hidden border border-gold/20">
                 <Image
-                  src="/vaibhav.jpg"
+                  src="/vaibhav-portrait.webp"
                   alt="Vaibhav P K"
                   fill
-                  className="object-cover object-top"
-                  sizes="(max-width: 640px) 256px, 288px"
+                  className="object-cover object-[50%_36%]"
+                  sizes="(max-width: 640px) 94vw, 576px"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
               </div>
@@ -75,7 +73,7 @@ export default function About() {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {aboutData.stats.map((stat, i) => (
                 <motion.div
                   key={stat.label}
@@ -131,7 +129,7 @@ export default function About() {
                     <span className="text-text-muted text-sm min-w-[80px]">
                       {detail.label}:
                     </span>
-                    <span className="text-white text-sm font-medium">
+                    <span className="text-white text-sm font-medium [overflow-wrap:anywhere]">
                       {detail.value}
                     </span>
                   </div>

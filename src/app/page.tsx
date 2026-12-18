@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
@@ -23,7 +24,7 @@ const BirdCompanion = dynamic(() => import("@/components/BirdCompanion"), {
 
 export default function Home() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* Background Effects */}
       <ParticleBackground />
       <BirdCompanion />
@@ -58,6 +59,6 @@ export default function Home() {
       </main>
 
       <Footer />
-    </>
+    </MotionConfig>
   );
 }
